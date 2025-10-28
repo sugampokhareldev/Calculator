@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stripe Fee + Tax Calculator</title>
+<style>
+  body { font-family: Poppins, sans-serif; background:#f5f7fa; display:flex; justify-content:center; align-items:center; height:100vh; }
+  .box { background:white; padding:30px; border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.1); width:320px; text-align:center; }
+  h2 { color:#333; margin-bottom:20px; }
+  input { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid #ccc; margin-bottom:15px; text-align:center; }
+  button { width:100%; padding:10px; background:#635bff; color:white; border:none; border-radius:8px; font-size:16px; cursor:pointer; }
+  button:hover { background:#5048e5; }
+  .result { margin-top:20px; font-size:18px; color:#222; font-weight:600; }
+  small { display:block; color:#666; margin-top:5px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>Stripe + 19% Tax Calculator</h2>
+    <input type="number" id="net" placeholder="Desired net amount (€)" step="0.01">
+    <button onclick="calculate()">Calculate</button>
+    <div class="result" id="result">—</div>
+    <small id="details"></small>
+  </div>
+
+<script>
+function calculate() {
+  const net = parseFloat(document.getElementById('net').value);
+  if(isNaN(net) || net <= 0){
+    document.getElementById('result').textContent = "Enter a valid amount.";
+    return;
+  }
+
+  const taxRate = 0.19;    // 19% VAT
+  const stripePercent = 0.029; // 2.9% Stripe fee
+  const stripeFixed = 0.30;    // €0.30
+
+  // include tax first
+  const withTax = net * (1 + taxRate);
+
+  // adjust for Stripe fee
+  const final = (withTax + stripeFixed) / (1 - stripePercent);
+
+  const fee = final - withTax;
+
+  document.getElementById('result').textContent = 
+    "Charge customer: €" + final.toFixed(2);
+  document.getElementById('details').textContent =
+    "Stripe fee: €" + fee.toFixed(2) + " | Tax 19% included";
+}
+</script>
+</body>
+</html>
